@@ -12,11 +12,12 @@ import {
     WorldCupRoundResponse,
 } from '@/interfaces/models/world-cup/WcGameData';
 
-export const useQueryGetWorldCupDetail = (worldcupId: number) => {
+export const useQueryGetWorldCupDetail = (worldcupId: number, initialData: WorldCupDetailResponse) => {
     return useQuery<WorldCupDetailResponse, Error>(
         worldCupQueryKeys.detail(worldcupId),
         () => worldCupDetail(worldcupId),
         {
+            initialData,
             enabled: Number.isInteger(worldcupId) && worldcupId > 0,
             retry: 0,
             refetchOnWindowFocus: false,

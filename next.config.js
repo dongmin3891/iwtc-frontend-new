@@ -61,6 +61,10 @@ const nextConfig = {
                 source: '/:path*',
                 headers: securityHeaders,
             },
+            {
+                source: '/:section(manage|members|sign-in|sign-up|play-clear|play-game)/:path*',
+                headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+            },
         ];
     },
     images: {

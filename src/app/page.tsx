@@ -1,5 +1,12 @@
 import HydratedWCList from '@/components/home/HydratedWCList';
 import TrafficSummary from '@/features/traffic/TrafficSummary';
+import { publicPageMetadata } from '@/lib/seo';
+
+export const metadata = publicPageMetadata(
+    '/',
+    '이상형 월드컵 | IWTC',
+    '음식, 게임, K-POP 등 다양한 주제의 이상형 월드컵을 플레이하고 나만의 우승자를 골라 보세요.'
+);
 
 const Home = () => {
     return (
@@ -12,13 +19,10 @@ const Home = () => {
                             PICK YOUR FAVORITE
                         </span>
                         <h1 className="mt-6 text-balance text-4xl font-black leading-tight tracking-[-0.04em] text-white sm:text-5xl lg:text-6xl">
-                            고민은 짧게,
-                            <br />
-                            취향은 확실하게.
+                            이상형 월드컵
                         </h1>
                         <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">
-                            마음에 드는 월드컵을 골라 바로 시작하세요. 마지막 선택까지 가는 동안 내 취향이
-                            선명해집니다.
+                            마음에 드는 주제를 골라 후보를 비교하고 나만의 우승자를 정해 보세요.
                         </p>
                     </div>
                     <div className="flex w-full max-w-sm flex-col gap-4 lg:w-80">

@@ -1,13 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import Link from 'next/link';
-import type { Metadata } from 'next';
 import { parseChangelog } from '@/domain/updates/changelog';
+import { publicPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-    title: '업데이트 | IWTC',
-    description: 'IWTC의 새로운 기능과 주요 변경사항을 확인하세요.',
-};
+export const metadata = publicPageMetadata(
+    '/updates',
+    '업데이트 | IWTC',
+    'IWTC의 새로운 기능과 주요 변경사항을 확인하세요.'
+);
 
 export const dynamic = 'force-static';
 
