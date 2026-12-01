@@ -7,7 +7,9 @@ describe('createTrafficResponse', () => {
         const response = await createTrafficResponse(async () => ({
             status: 'available',
             todayVisits: 12,
-            lastSevenDaysVisits: 34,
+            lastThirtyDaysVisits: 34,
+            totalVisits: 100,
+            totalSince: '2026-06-01',
             checkedAt: '2026-09-21T03:30:00.000Z',
         }));
 
@@ -16,7 +18,9 @@ describe('createTrafficResponse', () => {
         assert.deepEqual(await response.json(), {
             status: 'available',
             todayVisits: 12,
-            lastSevenDaysVisits: 34,
+            lastThirtyDaysVisits: 34,
+            totalVisits: 100,
+            totalSince: '2026-06-01',
             checkedAt: '2026-09-21T03:30:00.000Z',
         });
     });

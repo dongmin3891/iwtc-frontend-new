@@ -28,7 +28,7 @@ IWTC의 월드컵과 후보는 운영자가 관리하는 자동화 경로로만 
 - 결과 콘텐츠 댓글 조회 및 등록
 - 회원가입, 로그인, 로그아웃과 토큰 갱신
 - Pexels 이미지의 작가·사진 출처 링크 표시
-- Cloudflare Analytics 기반 오늘·최근 7일 방문 통계
+- Cloudflare Web Analytics의 봇 제외 기준 오늘·최근 30일·누적 방문 통계
 
 ## 기술 구성
 
@@ -49,7 +49,7 @@ src/
 ├── app/                 # App Router 페이지와 서버 Route Handler
 ├── components/          # 화면 및 공통 UI 컴포넌트
 ├── domain/              # 게임·홈·관리 영역의 순수 로직
-├── features/traffic/    # Cloudflare 방문 통계 서버 로직
+├── features/traffic/    # IWTC 전용 방문 통계 중계와 표시
 ├── hooks/               # 화면 상태와 애니메이션 훅
 ├── interfaces/          # API 요청·응답 및 화면 모델
 ├── lib/react-query/     # Query Client와 Query Key
@@ -102,13 +102,15 @@ NEXT_PUBLIC_API_MEMBER_URL=http://localhost:3001/
 방문 통계 Route Handler를 사용하려면 서버 실행 환경에 다음 값을 설정합니다.
 
 ```dotenv
-CLOUDFLARE_ANALYTICS_API_TOKEN=...
-CLOUDFLARE_ZONE_ID=...
+IWTC_TRAFFIC_API_URL=http://web-service.default.svc.cluster.local/api/traffic/iwtc
 ```
 
-- 두 값에는 `NEXT_PUBLIC_` 접두사를 붙이지 않습니다.
-- 토큰은 Cloudflare Analytics 읽기 전용 권한만 사용합니다.
-- 값이 없거나 조회에 실패하면 방문 통계 UI는 표시되지 않습니다.
+- 이 값에는 `NEXT_PUBLIC_` 접두사를 붙이지 않습니다. 위 주소는 K3s 내부 전용이며 로컬 실행에서는 접근 가능한 동일 경로의 통계 서비스 주소를 지정합니다.
+- `/api/traffic/iwtc` 전용 경로만 허용하며 메인 홈페이지의 `/api/traffic`으로 대체하지 않습니다.
+- 공용 통계 서비스가 IWTC의 정확한 Web Analytics siteTag와 `iwtc.ddongmy.com`, `bot: 0`으로 조회하고 날짜별 누적을 저장합니다. API 토큰과 DB 접속 정보는 IWTC 프론트엔드에 추가하지 않습니다.
+- 오늘과 최근 30일은 한국 시간 기준이며, 누적 집계 시작일도 함께 표시합니다. 숫자는 고유 인원 수가 아닌 방문 횟수입니다.
+- 조회는 서버와 브라우저 모두 `no-store`입니다. 값이 없거나 조회에 실패하면 통계 UI를 숨기며, 누적 저장만 실패한 경우 오늘·30일 값은 유지하고 누적은 `—`로 표시합니다.
+- 공용 서비스의 여러 Cloudflare 조회와 누적 DB 처리를 기다릴 수 있도록 중계 요청 전체에 40초 제한을 적용합니다. 응답 본문을 읽는 중 발생한 취소·시간 초과도 그대로 처리합니다.
 
 ## 주요 경로
 
@@ -121,7 +123,7 @@ CLOUDFLARE_ZONE_ID=...
 | `/sign-up` | 회원가입 | 불필요 |
 | `/updates` | 저장소의 `CHANGELOG.md`로 생성되는 서비스 업데이트 | 불필요 |
 | `/api/health` | Kubernetes 상태 확인 | 불필요 |
-| `/api/traffic` | 서버 전용 Cloudflare 방문 통계 중계 | 불필요 |
+| `/api/traffic` | IWTC 전용 봇 제외 Web Analytics 방문 통계 중계 | 불필요 |
 
 `/manage`, `/manage/[id]`, `/members/[id]/games`는 공개 사용자 기능이 아닙니다. 자동화가 사용하는 백엔드 API와 프론트엔드의 레거시 관리 코드를 동일한 기능으로 해석하지 않습니다.
 
@@ -158,7 +160,9 @@ npm test
 npm run build
 ```
 
-현재 기준선은 85개 테스트, 29개 suite입니다. 관리 화면 미리보기의 기존 `<img>` 린트 경고 2건과 Browserslist 데이터 갱신 안내가 남아 있습니다.
+현재 방문 통계 변경을 포함한 검증 결과는 107개 테스트, 34개 suite입니다. 기존 `<img>` 경고 2건과 내부 경로 `window.location.assign` 경고 1건이 남아 있습니다.
+
+2026-12-01 통계 변경에서 기본 타입 검사·테스트·린트·프로덕션 빌드는 통과했습니다. 별도의 `noUnusedLocals`/`noUnusedParameters` 검사는 이번에 변경하지 않은 화면 컴포넌트의 기존 `React` import 25건으로 실패하며, 해당 정리는 통계 변경 범위에 포함하지 않습니다.
 
 ## 배포
 
@@ -170,7 +174,9 @@ npm run build
 4. `k8s/deployment.yaml`의 이미지 태그 갱신
 5. 변경된 배포 매니페스트를 저장소에 commit
 
-Kubernetes 리소스는 `iwtc` namespace에서 실행되며 Traefik Ingress를 통해 `iwtc.ddongmy.com`을 제공합니다. Cloudflare 방문 통계용 Secret 이름은 `web-app-cloudflare`입니다.
+Kubernetes 리소스는 `iwtc` namespace에서 실행되며 Traefik Ingress를 통해 `iwtc.ddongmy.com`을 제공합니다. 방문 통계는 `default` namespace의 공용 통계 서비스에 내부 HTTP로 요청합니다. 해당 서비스의 IWTC siteTag 설정과 배포가 먼저 완료되어야 합니다.
+
+Deployment의 기존 `web-app-cloudflare` Secret 참조는 롤링 배포 중 이전 이미지와 롤백을 위해 유지합니다. 새 통계 코드는 이 Secret을 읽지 않습니다. 기존 IWTC 수동 Web Analytics 비콘 설치도 유지합니다.
 
 ## 버전과 패치노트
 

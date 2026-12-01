@@ -1,7 +1,7 @@
 # iwtc-frontend 리팩터링 인수인계
 
 작성일: 2026-09-02
-최종 업데이트: 2026-09-30
+최종 업데이트: 2026-12-01
 
 ## 시작 지점
 
@@ -144,7 +144,19 @@ npm run build
 - 로컬 production 모바일에서 초기 35개 집계와 카드 목록, `트램` 검색 후 1개 결과 갱신을 확인했다. Cloudflare Secret이 없는 로컬 `/api/traffic` 503 외 브라우저 기능 오류는 없었다.
 - 타입 검사, 린트, 테스트 91개와 production build를 통과했다. 린트·빌드에는 기존 관리 화면 `<img>` 경고 2건과 Browserslist 안내만 남아 있다.
 
-### 2026-09-21 Cloudflare 방문 통계
+### 2026-12-01 Web Analytics 봇 제외 방문 통계
+
+- 사용자 요청으로 기존 통계를 `오늘 방문 / 최근 30일 방문 / 누적 방문`으로 전환했다. 아래 2026-09-21 구현 설명은 이전 방식의 이력이다.
+- IWTC의 `/api/traffic`은 서버 전용 `IWTC_TRAFFIC_API_URL`로 지정한 `/api/traffic/iwtc`에 요청한다. 운영 주소는 `http://web-service.default.svc.cluster.local/api/traffic/iwtc`다.
+- 공용 통계 서비스가 IWTC의 siteTag·hostname과 `bot: 0`을 적용하고 누적을 따로 저장한다. 프론트엔드는 검증된 집계 값만 받아 표시하며 Cloudflare 토큰이나 DB 접속 정보를 추가하지 않는다.
+- Yup은 숫자형 안전 정수, 날짜, 상태와 누적 값·시작일의 null 일관성을 검증한다. 메인 통계 경로와 리디렉션을 허용하지 않으며, 오류 원문 대신 `503 unavailable`을 반환한다.
+- 서버와 브라우저 모두 `no-store`를 유지한다. 누적 DB 오류는 현재 기간 집계와 분리해 `—`로 표시하고, Cloudflare 조회 실패 시 전체 카운터를 숨긴다.
+- 기존 수동 Web Analytics 비콘은 변경하지 않았다. Deployment의 예전 Secret 참조는 롤링 배포와 롤백 호환성 때문에 유지한다.
+- 어댑터·응답 경계·표시 상태 테스트를 추가했다. 공유 서비스의 IWTC 설정과 배포가 선행되어야 하며 운영 반영 검증은 별도로 수행한다.
+- Node 22.23.4에서 전체 107개 테스트, 기본 타입 검사, 린트(기존 경고 3건), Next 16.4.6 프로덕션 빌드를 통과했다. 로컬 모의 통계 서비스를 연결한 standalone 검증에서 홈·health 200, 통계 200, upstream 오류 시 503 및 `no-store`를 확인했다. 실제 Cloudflare/K3s 통신을 이 로컬 검증으로 대체하지 않는다.
+- 추가 `noUnusedLocals`/`noUnusedParameters` 검사는 변경하지 않은 화면의 기존 `React` import 25건으로 실패한다. 트래픽 변경 파일의 오류는 없으며 관련 없는 파일은 수정하지 않았다.
+
+### 2026-09-21 Cloudflare 방문 통계 (이전 구현)
 
 - 홈 Hero에 `오늘 방문`과 오늘을 포함한 `최근 7일 방문`을 표시한다. 값은 Cloudflare GraphQL Analytics의 `httpRequestsAdaptiveGroups.sum.visits`이며 `clientRequestHTTPHost: "iwtc.ddongmy.com"`, `requestSource: "eyeball"`로 제한한다.
 - KST 자정을 UTC 시각으로 변환하고 하나의 GraphQL 요청에서 `today`, `lastSevenDays` alias를 함께 조회한다.
