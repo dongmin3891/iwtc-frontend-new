@@ -38,6 +38,9 @@ spec:
                       - name: http
                         containerPort: 3000
                   env:
+                      - name: IWTC_TRAFFIC_API_URL
+                        value: http://web-service.default.svc.cluster.local/api/traffic/iwtc
+                      # Retained for the previous image during rolling deploys and rollback.
                       - name: CLOUDFLARE_ANALYTICS_API_TOKEN
                         valueFrom:
                             secretKeyRef:

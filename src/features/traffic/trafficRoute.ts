@@ -13,7 +13,7 @@ export async function createTrafficResponse(
             },
         });
     } catch (error) {
-        console.error('[traffic] Cloudflare Analytics is unavailable', toSafeLogMessage(error));
+        console.error('[traffic] Web Analytics is unavailable', toSafeLogMessage(error));
 
         const unavailable: UnavailableTrafficStats = {
             status: 'unavailable',
