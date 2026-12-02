@@ -144,6 +144,10 @@ npm run build
 - 로컬 production 모바일에서 초기 35개 집계와 카드 목록, `트램` 검색 후 1개 결과 갱신을 확인했다. Cloudflare Secret이 없는 로컬 `/api/traffic` 503 외 브라우저 기능 오류는 없었다.
 - 타입 검사, 린트, 테스트 91개와 production build를 통과했다. 린트·빌드에는 기존 관리 화면 `<img>` 경고 2건과 Browserslist 안내만 남아 있다.
 
+### 2026-12-02 방문 통계 독립 서비스 전환
+
+운영 Pod는 `web-analytics.web-analytics.svc.cluster.local/api/traffic/iwtc`에서 통계를 읽습니다. 수집 자격 증명은 독립 서비스에서 관리합니다. 아래 항목은 전환 전 구현 기록입니다.
+
 ### 2026-12-01 Web Analytics 봇 제외 방문 통계
 
 - 사용자 요청으로 기존 통계를 `오늘 방문 / 최근 30일 방문 / 누적 방문`으로 전환했다. 아래 2026-09-21 구현 설명은 이전 방식의 이력이다.

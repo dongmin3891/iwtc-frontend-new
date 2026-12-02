@@ -102,7 +102,7 @@ NEXT_PUBLIC_API_MEMBER_URL=http://localhost:3001/
 방문 통계 Route Handler를 사용하려면 서버 실행 환경에 다음 값을 설정합니다.
 
 ```dotenv
-IWTC_TRAFFIC_API_URL=http://web-service.default.svc.cluster.local/api/traffic/iwtc
+IWTC_TRAFFIC_API_URL=http://web-analytics.web-analytics.svc.cluster.local/api/traffic/iwtc
 ```
 
 - 이 값에는 `NEXT_PUBLIC_` 접두사를 붙이지 않습니다. 위 주소는 K3s 내부 전용이며 로컬 실행에서는 접근 가능한 동일 경로의 통계 서비스 주소를 지정합니다.
@@ -110,7 +110,7 @@ IWTC_TRAFFIC_API_URL=http://web-service.default.svc.cluster.local/api/traffic/iw
 - 공용 통계 서비스가 IWTC의 정확한 Web Analytics siteTag와 `iwtc.ddongmy.com`, `bot: 0`으로 조회하고 날짜별 누적을 저장합니다. API 토큰과 DB 접속 정보는 IWTC 프론트엔드에 추가하지 않습니다.
 - 오늘과 최근 30일은 한국 시간 기준이며, 누적 집계 시작일도 함께 표시합니다. 숫자는 고유 인원 수가 아닌 방문 횟수입니다.
 - 조회는 서버와 브라우저 모두 `no-store`입니다. 값이 없거나 조회에 실패하면 통계 UI를 숨기며, 누적 저장만 실패한 경우 오늘·30일 값은 유지하고 누적은 `—`로 표시합니다.
-- 공용 서비스의 여러 Cloudflare 조회와 누적 DB 처리를 기다릴 수 있도록 중계 요청 전체에 40초 제한을 적용합니다. 응답 본문을 읽는 중 발생한 취소·시간 초과도 그대로 처리합니다.
+- 독립 통계 API에 보내는 중계 요청 전체에 40초 제한을 적용합니다. 응답 본문을 읽는 중 발생한 취소·시간 초과도 그대로 처리합니다.
 
 ## 주요 경로
 
