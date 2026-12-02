@@ -40,19 +40,6 @@ spec:
                   env:
                       - name: IWTC_TRAFFIC_API_URL
                         value: http://web-analytics.web-analytics.svc.cluster.local/api/traffic/iwtc
-                      # Retained for the previous image during rolling deploys and rollback.
-                      - name: CLOUDFLARE_ANALYTICS_API_TOKEN
-                        valueFrom:
-                            secretKeyRef:
-                                name: web-app-cloudflare
-                                key: CLOUDFLARE_ANALYTICS_API_TOKEN
-                                optional: true
-                      - name: CLOUDFLARE_ZONE_ID
-                        valueFrom:
-                            secretKeyRef:
-                                name: web-app-cloudflare
-                                key: CLOUDFLARE_ZONE_ID
-                                optional: true
                   lifecycle:
                       preStop:
                           exec:
