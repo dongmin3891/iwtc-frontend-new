@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { CSSProperties, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
-import { homePicks, CurrentWeather, weatherLabel } from '@/domain/home/weather';
+import { homePicks, CurrentWeather, weatherLabel, withRecommendation } from '@/domain/home/weather';
 import MediaAttribution from '@/components/game/MediaAttribution';
 import { useQueryGetWorldCupGameResultRankList } from '@/services/WorldCupService';
 import { defaultCity, WeatherPoint } from '@/domain/home/weatherLocation';
@@ -58,7 +58,7 @@ function RecommendedGame({ picks }: { picks: ReturnType<typeof homePicks> }) {
                 ))}
             </div>
             <div className="mt-4 flex items-center gap-5 text-sm font-semibold text-white">
-                <Link href={`/play-game/${pick.id}`} className="rounded-full bg-white px-4 py-2 text-slate-950">월드컵 시작</Link>
+                <Link href={withRecommendation(`/play-game/${pick.id}`, pick)} className="rounded-full bg-white px-4 py-2 text-slate-950">월드컵 시작</Link>
                 <button type="button" onClick={() => setIndex(index + 1)}>다른 주제 보기</button>
             </div>
         </div>

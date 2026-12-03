@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { VERSION } from '../../consts/Version';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { parseChangelog } from './changelog';
@@ -47,4 +49,14 @@ describe('parseChangelog', () => {
             ]
         );
     });
+});
+
+it('keeps the newest release, header and package versions in sync', () => {
+    const releases = parseChangelog(readFileSync('CHANGELOG.md', 'utf8'));
+    const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
+    const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+    assert.equal(releases[0].version, VERSION);
+    assert.equal(manifest.version, VERSION);
+    assert.equal(lock.version, VERSION);
+    assert.equal(lock.packages[''].version, VERSION);
 });

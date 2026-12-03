@@ -1,4 +1,5 @@
 'use client';
+import { type HomeRecommendation, withRecommendation } from '@/domain/home/weather';
 import React, { useEffect, useRef, useState } from 'react';
 import { useQueryGetWorldCupGameRound, worldCupGamePlay } from '@/services/WorldCupService';
 import RoundPopup from '@/components/popup/RoundPopup';
@@ -23,7 +24,7 @@ import { getCandidateSelectionState } from '@/domain/game/selectionAnimation';
 
 type GameContentView = MappedMediaContent<WorldCupGameContent>;
 
-const Page = ({ id }: { id: string }) => {
+const Page = ({ id, recommendation }: { id: string; recommendation?: HomeRecommendation }) => {
     const router = useRouter();
 
     const worldCupId = Number(id);
@@ -118,7 +119,8 @@ const Page = ({ id }: { id: string }) => {
                 loserContentId,
             });
             await animateSelection(selectedIndex);
-            router.push(createGameClearPath(worldCupId, crypto.randomUUID(), initialRound, updatedRankContents));
+            const path = createGameClearPath(worldCupId, crypto.randomUUID(), initialRound, updatedRankContents);
+            router.push(withRecommendation(path, recommendation));
             return;
         }
         await animateSelection(selectedIndex);
@@ -140,6 +142,7 @@ const Page = ({ id }: { id: string }) => {
     if (!isPlay) {
         return (
             <RoundPopup
+                question={recommendation?.question}
                 roundList={roundList}
                 isLoading={isRoundListLoading}
                 isError={isRoundListError}
@@ -200,7 +203,7 @@ const Page = ({ id }: { id: string }) => {
                             <h1 className="mt-3 text-2xl font-black tracking-[-0.035em] sm:text-3xl">
                                 {roundList?.data?.worldCupTitle}
                             </h1>
-                            <p className="mt-2 text-sm text-slate-400">더 마음이 가는 후보를 선택하세요.</p>
+                            <p className="mt-2 text-sm text-slate-400">{recommendation?.question ?? '더 마음이 가는 후보를 선택하세요.'}</p>
                         </div>
                         <div
                             className="flex items-center gap-2 text-xs font-bold text-slate-400"

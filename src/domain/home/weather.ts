@@ -40,6 +40,7 @@ export function weatherLabel(w: CurrentWeather) {
 
 const picks = {
     garden: { id: 132, question: '오늘 어느 온실을 한 바퀴 걷고 싶어?' },
+    snowyGarden: { id: 132, question: '눈 오는 지금, 어느 온실을 한 바퀴 걷고 싶어?' },
     records: { id: 130, question: '빗소리 들리는 밤, 어느 장면에 내 최애 음반을 틀어보고 싶어?' },
     steak: { id: 136, question: '오늘 저녁, 스테이크 한 접시를 대접받는다면?' },
     market: { id: 129, question: '시간 가는 줄 모르고 구경할 시장 하나를 고른다면?' },
@@ -47,15 +48,34 @@ const picks = {
     books: { id: 128, question: '책 한 권 들고 머물고 싶은 자리는?' },
 };
 
+type PickKey = keyof typeof picks;
+
+function recommendation(key: PickKey) {
+    return { ...picks[key], key };
+}
+
+export function readRecommendation(id: number, key?: string | string[]) {
+    if (typeof key !== 'string' || !Object.prototype.hasOwnProperty.call(picks, key)) return undefined;
+    const pick = recommendation(key as PickKey);
+    return pick.id === id ? pick : undefined;
+}
+
 export function homePicks(w: CurrentWeather | null, hour: number) {
     const dinner = hour >= 17 && hour < 22;
-    const options: { id: number; question: string }[] = [];
-    if (w && !w.day && (w.precipitation === 'rain' || w.precipitation === 'mixed')) options.push(picks.records);
-    if (w && (w.precipitation === 'snow' || w.precipitation === 'mixed')) {
-        options.push({ ...picks.garden, question: '눈 오는 지금, 어느 온실을 한 바퀴 걷고 싶어?' });
-    }
-    if (dinner) options.push(picks.steak);
-    if (w?.sky === 'broken' || w?.sky === 'overcast' || w?.fog) options.push(picks.books);
-    options.push(picks.market, picks.castle, picks.garden, picks.books);
-    return options.filter((pick, index) => options.findIndex(other => other.id === pick.id) === index);
+    const options: PickKey[] = [];
+    if (w && !w.day && (w.precipitation === 'rain' || w.precipitation === 'mixed')) options.push('records');
+    const snowy = w?.precipitation === 'snow' || w?.precipitation === 'mixed';
+    if (snowy) options.push('snowyGarden');
+    if (dinner) options.push('steak');
+    if (w?.sky === 'broken' || w?.sky === 'overcast' || w?.fog) options.push('books');
+    options.push('market', 'castle');
+    if (!snowy) options.push('garden');
+    options.push('books');
+    return Array.from(new Set(options)).map(recommendation);
+}
+
+export type HomeRecommendation = ReturnType<typeof recommendation>;
+
+export function withRecommendation(path: string, pick?: HomeRecommendation) {
+    return pick ? `${path}?pick=${pick.key}` : path;
 }

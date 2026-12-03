@@ -1,4 +1,5 @@
 'use client';
+import { type HomeRecommendation, withRecommendation } from '@/domain/home/weather';
 import Link from 'next/link';
 import RankListWrapper from '@/components/Rank/RankListWrapper';
 import ReplyRegisterForm from '@/components/reply/ReplyRegisterForm';
@@ -60,7 +61,7 @@ const ResultMedia = ({ content, priority = false }: ResultMediaProps) => {
     );
 };
 
-const Page = ({ id }: { id: string[] }) => {
+const Page = ({ id, recommendation }: { id: string[]; recommendation?: HomeRecommendation }) => {
     const [rankList, setRankList] = useState<ClearContentView[]>();
     const worldCupId = Number(id[0]);
     const winnerContentsId = Number(id[3]);
@@ -144,7 +145,7 @@ const Page = ({ id }: { id: string[] }) => {
                     </span>
                     <h1 className="mt-5 text-4xl font-black tracking-[-0.045em] sm:text-5xl">최종 선택이 끝났어요</h1>
                     <p className="mt-3 text-sm leading-6 text-slate-400 sm:text-base">
-                        당신의 선택을 끝까지 살아남은 우승 후보입니다.
+                        {recommendation?.question ?? '당신의 선택을 끝까지 살아남은 우승 후보입니다.'}
                     </p>
                 </header>
 
@@ -169,7 +170,7 @@ const Page = ({ id }: { id: string[] }) => {
                                 <p className="text-sm font-semibold text-slate-300">다른 선택이 궁금하다면 다시 도전해보세요.</p>
                                 <div className="flex gap-2">
                                     <Link
-                                        href={`/play-game/${worldCupId}`}
+                                        href={withRecommendation(`/play-game/${worldCupId}`, recommendation)}
                                         className="flex-1 whitespace-nowrap rounded-xl bg-white px-4 py-2.5 text-center text-sm font-bold text-slate-950 transition hover:bg-violet-50 sm:flex-none"
                                     >
                                         다시 하기

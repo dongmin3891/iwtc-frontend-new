@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { homePicks, readWeather, weatherLabel } from './weather';
+import { homePicks, readWeather, weatherLabel, readRecommendation, withRecommendation } from './weather';
 import { defaultCity, pointFromQuery, weatherPoint } from "./weatherLocation";
 
 const time = 1800000000;
@@ -51,4 +51,18 @@ test('invalid or partial coordinates are rejected rather than shown as Seoul', (
         assert.equal(pointFromQuery(new URLSearchParams(query)), null);
     }
     assert.deepEqual(pointFromQuery(new URLSearchParams('lat=0&lon=0')), { latitude: 0, longitude: 0 });
+});
+
+test('home question survives round selection, result and replay links for the matching game', () => {
+    const snow = homePicks(sample({ weather_code: 85 }), 19)[0];
+    for (const path of ['/play-game/132', '/play-clear/132/session/8/12/13/14/15']) {
+        const url = new URL(withRecommendation(path, snow), 'https://example.org');
+        assert.equal(url.pathname, path);
+        assert.deepEqual(readRecommendation(132, url.searchParams.get('pick')!), snow);
+    }
+    assert.notEqual(readRecommendation(132, 'garden')?.question, snow.question);
+    for (const key of [undefined, 'unknown', '__proto__', 'steak', ['garden', 'snowyGarden']]) {
+        assert.equal(readRecommendation(132, key), undefined);
+    }
+    assert.equal(withRecommendation('/play-game/132'), '/play-game/132');
 });
