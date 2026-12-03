@@ -4,7 +4,7 @@ const visitNumberFormatter = new Intl.NumberFormat('ko-KR');
 
 export function TrafficSummaryView({ trafficStats }: { trafficStats?: PublicTrafficStats }) {
     if (trafficStats?.status === 'unavailable') {
-        return <div className="h-[142px]" aria-hidden="true" />;
+        return null;
     }
 
     if (!trafficStats) {

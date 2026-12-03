@@ -17,11 +17,11 @@ const Order = ({ setOrder }: IProps) => {
     };
 
     return (
-        <label className="block w-full text-xs font-bold text-slate-500">
+        <label className="block w-full text-xs font-bold text-slate-500 clear-night:text-slate-300">
             정렬
             <div className="relative mt-2">
                 <select
-                    className="h-12 w-full appearance-none rounded-2xl border border-slate-200 bg-white px-4 pr-10 text-sm font-bold text-slate-700 shadow-sm outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+                    className="h-12 w-full appearance-none rounded-2xl border border-slate-200 bg-white clear-night:bg-slate-900 clear-night:border-slate-600 clear-night:text-slate-100 px-4 pr-10 text-sm font-bold text-slate-700 shadow-sm outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
                     value={selectedOrder}
                     onChange={handleOrderChange}
                     aria-label="월드컵 정렬"
