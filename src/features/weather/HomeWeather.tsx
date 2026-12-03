@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { CSSProperties, type ReactNode, useState } from 'react';
+import { CSSProperties, type ReactNode, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { homePicks, CurrentWeather, weatherLabel, withRecommendation } from '@/domain/home/weather';
@@ -10,6 +10,7 @@ import MediaAttribution from '@/components/game/MediaAttribution';
 import { useQueryGetWorldCupGameResultRankList } from '@/services/WorldCupService';
 import { defaultCity, WeatherPoint } from '@/domain/home/weatherLocation';
 import WeatherLocationPicker, { SelectedLocation } from './WeatherLocationPicker';
+import { moonAt, litMoonPath } from '@/domain/home/moon';
 import styles from './weather.module.css';
 
 function Atmosphere({ weather }: { weather: CurrentWeather }) {
@@ -73,6 +74,18 @@ export default function HomeWeather({ children }: { children: ReactNode }) {
         staleTime: 60_000, refetchInterval: 600_000, retry: 1,
     });
     const [enabled, setEnabled] = useState(true);
+    const [now, setNow] = useState<number | null>(null);
+    useEffect(() => {
+        const tick = () => setNow(Date.now());
+        tick();
+        const timer = window.setInterval(tick, 60_000);
+        document.addEventListener('visibilitychange', tick);
+        return () => {
+            window.clearInterval(timer);
+            document.removeEventListener('visibilitychange', tick);
+        };
+    }, []);
+    const moon = now !== null ? moonAt(new Date(now), location) : null;
     const updated = Math.max(dataUpdatedAt, errorUpdatedAt);
     // Wait for a client observation so server and hydration output stay identical.
     const fallbackOffset = location.name === '내 주변' ? -new Date(updated).getTimezoneOffset() * 60 : 9 * 3600;
@@ -82,21 +95,24 @@ export default function HomeWeather({ children }: { children: ReactNode }) {
     const picks = homePicks(weather, hour);
     const label = weather && weatherLabel(weather);
     const period = weather?.day ? '낮' : '밤';
-    const showMoon = weather && !weather.day && weather.precipitation === 'dry' &&
+    const showNightSky = weather && !weather.day && weather.precipitation === 'dry' &&
         !weather.storm && !weather.fog && weather.sky !== 'overcast';
 
+    const visibleMoon = moon && moon.aboveHorizon && moon.fraction >= 0.001;
     return (
         <>
-            {enabled && showMoon && <div aria-hidden="true" className={styles.nightSky} data-sky={weather.sky}>
-                <span className={styles.moon} />
+            {enabled && showNightSky && <div aria-hidden="true" className={styles.nightSky} data-sky={weather.sky} data-moon-up={Boolean(visibleMoon)}>
+                {moon && visibleMoon && <svg className={styles.moon} viewBox="0 0 100 100" focusable="false">
+                    <path fill="#f2ecd5" d={litMoonPath(moon.fraction)} transform={`rotate(${moon.rotation} 50 50)`} />
+                </svg>}
                 <span className={styles.stars} />
             </div>}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <p aria-live="polite" className="text-sm font-semibold leading-6 text-slate-100">
-                    {weather && <span aria-hidden="true" className="mr-2 text-sky-200">{weather.day ? '☀' : '☾'}</span>}
                     {location.name} · {weather
                         ? <>{label === '맑음' ? `맑은 ${period}` : `${period} · ${label}`} · {weather.temperature}°C</>
                         : updated ? '날씨를 불러올 수 없어요' : '날씨 확인 중…'}
+                    {moon && <span className="whitespace-nowrap"> · {moon.label}</span>}
                 </p>
                 <button type="button" aria-expanded={settingsOpen} aria-controls="weather-settings"
                     className="py-2 text-xs font-medium text-slate-300 underline underline-offset-4 hover:text-white"
