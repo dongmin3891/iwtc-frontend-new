@@ -19,6 +19,8 @@ spec:
             labels:
                 app: iwtc-frontend
         spec:
+            imagePullSecrets:
+                - name: ghcr-pull
             terminationGracePeriodSeconds: 30
             containers:
                 - name: frontend
