@@ -8,7 +8,7 @@ url.search = new URLSearchParams({
 
 export async function GET() {
     try {
-        const response = await fetch(url, { next: { revalidate: 600 }, signal: AbortSignal.timeout(5000) });
+        const response = await fetch(url, { next: { revalidate: 600 }, signal: AbortSignal.timeout(15000) });
         if (response.ok) {
             const payload = await response.json();
             const weather = readWeather(payload?.current ?? {}, Date.now());
