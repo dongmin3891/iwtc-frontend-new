@@ -1,4 +1,4 @@
-export interface SeoulWeather {
+export interface CurrentWeather {
     sky: 'clear' | 'few' | 'broken' | 'overcast';
     precipitation: 'dry' | 'rain' | 'snow' | 'mixed';
     storm: boolean;
@@ -10,7 +10,7 @@ export interface SeoulWeather {
     time: number;
 }
 
-export function readWeather(current: Record<string, unknown>, now: number): SeoulWeather | null {
+export function readWeather(current: Record<string, unknown>, now: number): CurrentWeather | null {
     const { time, weather_code: code, temperature_2m: temperature, is_day: day, cloud_cover: cloud,
         rain, showers, snowfall, wind_speed_10m: wind } = current;
     if (typeof time !== 'number' || !Number.isFinite(time) || time * 1000 < now - 60 * 60_000 ||
@@ -33,7 +33,7 @@ export function readWeather(current: Record<string, unknown>, now: number): Seou
 const skyNames = { clear: '맑음', few: '구름 조금', broken: '구름 많음', overcast: '흐림' };
 const precipitationNames = { dry: '', rain: '비', snow: '눈', mixed: '진눈깨비' };
 
-export function weatherLabel(w: SeoulWeather) {
+export function weatherLabel(w: CurrentWeather) {
     const sky = w.fog ? '안개' : skyNames[w.sky];
     return [sky, precipitationNames[w.precipitation], w.storm ? '천둥번개' : ''].filter(Boolean).join(' · ');
 }
@@ -47,7 +47,7 @@ const picks = {
     books: { id: 128, question: '책 한 권 들고 머물고 싶은 자리는?' },
 };
 
-export function homePicks(w: SeoulWeather | null, hour: number) {
+export function homePicks(w: CurrentWeather | null, hour: number) {
     const dinner = hour >= 17 && hour < 22;
     const options: { id: number; question: string }[] = [];
     if (w && !w.day && (w.precipitation === 'rain' || w.precipitation === 'mixed')) options.push(picks.records);

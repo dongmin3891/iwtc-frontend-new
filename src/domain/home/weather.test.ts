@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { homePicks, readWeather, weatherLabel } from './weather';
+import { defaultCity, pointFromQuery, weatherPoint } from "./weatherLocation";
 
 const time = 1800000000;
 const base = { time, temperature_2m: 2, is_day: 0, cloud_cover: 70, weather_code: 2,
@@ -35,4 +36,19 @@ test('unavailable or stale observations fall back without inventing weather', ()
     assert.equal(sample({ temperature_2m: null }), null);
     assert.equal(sample({ time: time - 7200 }), null);
     assert.equal(sample({ weather_code: 999 }), null);
+});
+
+test('requests for nearby points share a coarse cache cell', () => {
+    const a = weatherPoint(37.456123, 126.705246);
+    assert.deepEqual(a, { latitude: 37.5, longitude: 126.7 });
+    assert.deepEqual(pointFromQuery(new URLSearchParams('lat=37.47&lon=126.69')), a);
+    assert.deepEqual(pointFromQuery(new URLSearchParams()), defaultCity);
+    assert.deepEqual(weatherPoint(-33.8688, 151.2093), { latitude: -33.9, longitude: 151.2 });
+});
+
+test('invalid or partial coordinates are rejected rather than shown as Seoul', () => {
+    for (const query of ['lat=91&lon=0', 'lat=0&lon=181', 'lat=0', 'lon=0', 'lat=&lon=0', 'lat=NaN&lon=0']) {
+        assert.equal(pointFromQuery(new URLSearchParams(query)), null);
+    }
+    assert.deepEqual(pointFromQuery(new URLSearchParams('lat=0&lon=0')), { latitude: 0, longitude: 0 });
 });

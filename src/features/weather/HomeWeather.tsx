@@ -5,12 +5,14 @@ import Image from 'next/image';
 import { CSSProperties, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
-import { homePicks, SeoulWeather, weatherLabel } from '@/domain/home/weather';
+import { homePicks, CurrentWeather, weatherLabel } from '@/domain/home/weather';
 import MediaAttribution from '@/components/game/MediaAttribution';
 import { useQueryGetWorldCupGameResultRankList } from '@/services/WorldCupService';
+import { defaultCity, WeatherPoint } from '@/domain/home/weatherLocation';
+import WeatherLocationPicker, { SelectedLocation } from './WeatherLocationPicker';
 import styles from './weather.module.css';
 
-function Atmosphere({ weather }: { weather: SeoulWeather }) {
+function Atmosphere({ weather }: { weather: CurrentWeather }) {
     const { precipitation, heavy } = weather;
     const count = precipitation === 'dry' ? 0 : heavy ? 88 : 50;
     return createPortal(
@@ -29,10 +31,11 @@ function Atmosphere({ weather }: { weather: SeoulWeather }) {
     );
 }
 
-async function fetchSeoulWeather({ signal }: { signal?: AbortSignal }) {
-    const response = await fetch('/api/weather', { signal });
+async function fetchCurrentWeather(point: WeatherPoint, signal?: AbortSignal) {
+    const params = new URLSearchParams({ lat: String(point.latitude), lon: String(point.longitude) });
+    const response = await fetch(`/api/weather?${params}`, { signal });
     if (!response.ok) throw new Error('Weather unavailable');
-    return await response.json() as SeoulWeather | null;
+    return await response.json() as (CurrentWeather & { utcOffsetSeconds: number }) | null;
 }
 
 function RecommendedGame({ picks }: { picks: ReturnType<typeof homePicks> }) {
@@ -63,21 +66,28 @@ function RecommendedGame({ picks }: { picks: ReturnType<typeof homePicks> }) {
 }
 
 export default function HomeWeather() {
-    const { data, dataUpdatedAt, errorUpdatedAt } = useQuery(['seoul-weather'], fetchSeoulWeather, {
+    const [location, setLocation] = useState<SelectedLocation>(defaultCity);
+    const { data, dataUpdatedAt, errorUpdatedAt } = useQuery(
+        ['weather', location.latitude, location.longitude], ({ signal }) => fetchCurrentWeather(location, signal), {
         staleTime: 60_000, refetchInterval: 600_000, retry: 1,
     });
     const [enabled, setEnabled] = useState(true);
     const updated = Math.max(dataUpdatedAt, errorUpdatedAt);
     // Wait for a client observation so server and hydration output stay identical.
-    if (!updated) return null;
-    const hour = (new Date(updated).getUTCHours() + 9) % 24;
+    const fallbackOffset = location.name === '내 주변' ? -new Date(updated).getTimezoneOffset() * 60 : 9 * 3600;
+    const offset = data && Number.isFinite(data.utcOffsetSeconds) ? data.utcOffsetSeconds : fallbackOffset;
+    const hour = new Date(updated + offset * 1000).getUTCHours();
     const weather = data && data.time * 1000 >= updated - 3600_000 ? data : null;
     const picks = homePicks(weather, hour);
     return (
         <div className="mt-6">
+            <WeatherLocationPicker location={location} onSelect={setLocation} />
+            {!weather && <p aria-live="polite" className="mt-2 text-xs text-slate-300">
+                {location.name} · {updated ? '날씨를 불러올 수 없어요' : '날씨 확인 중…'}
+            </p>}
             {weather && <>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-200">
-                    <span>서울 · {weather.day ? '낮' : '밤'} · {weatherLabel(weather)} · {weather.temperature}°C</span>
+                    <span>{location.name} · {weather.day ? '낮' : '밤'} · {weatherLabel(weather)} · {weather.temperature}°C</span>
                     <button aria-pressed={enabled} aria-label="날씨 효과 표시" onClick={() => setEnabled(!enabled)} type="button" className="underline underline-offset-2">
                         효과 {enabled ? '끄기' : '켜기'}
                     </button>
@@ -85,7 +95,7 @@ export default function HomeWeather() {
                 </div>
                 {enabled && <Atmosphere weather={weather} />}
             </>}
-            <RecommendedGame key={picks.map(pick => pick.id).join('-')} picks={picks} />
+            {updated > 0 && <RecommendedGame key={picks.map(pick => pick.id).join('-')} picks={picks} />}
         </div>
     );
 }
