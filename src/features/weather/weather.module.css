@@ -102,9 +102,31 @@
    painted behind the banner content so photographs keep their own colours. */
 .home:has([data-clear-night]) {
     --night-ground: #131d30;
-    background: var(--night-ground);
+    --distant-stars:
+        radial-gradient(circle at 29px 45px, #c9dfffaa 0.85px, transparent 1.6px),
+        radial-gradient(circle at 154px 168px, #a8bce27a 0.7px, transparent 1.4px),
+        radial-gradient(circle at 321px 81px, #f2e4d2ad 1px, transparent 1.8px),
+        radial-gradient(circle at 75px 242px, #92a9d38c 0.75px, transparent 1.45px),
+        radial-gradient(circle at 413px 286px, #cedbf6b8 1px, transparent 1.7px);
+    background-color: var(--night-ground);
+    background-image: var(--distant-stars);
+    --star-spacing: 379px 337px, 437px 293px, 519px 381px, 351px 421px, 487px 313px;
+    background-size: var(--star-spacing);
 }
 
 .home:has([data-clear-night]) > section:first-child {
     background-image: linear-gradient(to bottom, transparent 46%, var(--night-ground) 100%);
+}
+
+/* The upper sky already has its own twinkling stars. Keep the lower
+   constellation behind the banner, fading it in toward the catalogue. */
+.home:has([data-clear-night]) > section:first-child::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: 45% 0 0;
+    background-image: var(--distant-stars);
+    background-size: var(--star-spacing);
+    mask-image: linear-gradient(transparent, black 65%);
 }
