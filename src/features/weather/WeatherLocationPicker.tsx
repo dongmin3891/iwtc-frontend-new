@@ -5,6 +5,7 @@ import { cities, weatherPoint, WeatherPoint } from '@/domain/home/weatherLocatio
 
 export interface SelectedLocation extends WeatherPoint {
     name: string;
+    nearby?: boolean;
 }
 
 export default function WeatherLocationPicker({ location, onSelect }: {
@@ -24,12 +25,27 @@ export default function WeatherLocationPicker({ location, onSelect }: {
         const request = ++latest.current;
         setMessage('');
         setLocating(true);
-        navigator.geolocation.getCurrentPosition(({ coords }) => {
+        navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+            if (request !== latest.current) return;
+            const point = weatherPoint(coords.latitude, coords.longitude);
+            if (!point) {
+                setLocating(false);
+                setMessage('위치를 확인할 수 없어요. 지역을 선택해 주세요.');
+                return;
+            }
+
+            let region: string | undefined;
+            try {
+                const { nearbyRegion } = await import('@/domain/home/nearbyRegion');
+                region = nearbyRegion(coords.latitude, coords.longitude);
+            } catch {
+                // A failed map download must not prevent a weather lookup.
+            }
             if (request !== latest.current) return;
             setLocating(false);
-            const point = weatherPoint(coords.latitude, coords.longitude);
-            if (point) onSelect({ ...point, name: '내 주변' });
-            else setMessage('위치를 확인할 수 없어요. 지역을 선택해 주세요.');
+            const name = region ?? `내 주변 (${point.latitude}°, ${point.longitude}°)`;
+            onSelect({ ...point, name, nearby: true });
+            if (!region) setMessage('지역명을 확인할 수 없어 대략적인 좌표로 표시해요.');
         }, error => {
             if (request !== latest.current) return;
             setLocating(false);
@@ -44,7 +60,7 @@ export default function WeatherLocationPicker({ location, onSelect }: {
                 {locating ? '위치 확인 중…' : '내 주변 날씨'}
             </button>
             <label className="flex items-center gap-2">지역 선택
-                <select value={location.name} className="rounded-lg bg-slate-800 px-2 py-1 text-white"
+                <select value={location.nearby ? 'nearby' : location.name} className="rounded-lg bg-slate-800 px-2 py-1 text-white"
                     onChange={event => {
                         const city = cities.find(item => item.name === event.target.value);
                         if (!city) return;
@@ -53,7 +69,7 @@ export default function WeatherLocationPicker({ location, onSelect }: {
                         setMessage('');
                         onSelect(city);
                     }}>
-                    {location.name === '내 주변' && <option>내 주변</option>}
+                    {location.nearby && <option value="nearby">내 주변 · {location.name}</option>}
                     {cities.map(city => <option key={city.name}>{city.name}</option>)}
                 </select>
             </label>

@@ -8,7 +8,7 @@ const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     return (
-        <nav className="sticky top-0 z-[60] border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
+        <nav className="sticky top-0 z-[60] border-b border-slate-200/80 bg-white">
             <div className="mx-auto flex min-h-[72px] max-w-7xl flex-wrap items-center justify-between px-5 sm:px-8 lg:px-10">
                 <Link href="/" className="group flex items-center gap-3" onClick={() => setIsMenuOpen(false)}>
                     <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-700 text-sm font-black text-white shadow-lg shadow-violet-600/20 transition group-hover:-rotate-3 group-hover:scale-105">

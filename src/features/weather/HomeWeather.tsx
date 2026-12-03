@@ -88,7 +88,7 @@ export default function HomeWeather({ children }: { children: ReactNode }) {
     const moon = now !== null ? moonAt(new Date(now), location) : null;
     const updated = Math.max(dataUpdatedAt, errorUpdatedAt);
     // Wait for a client observation so server and hydration output stay identical.
-    const fallbackOffset = location.name === '내 주변' ? -new Date(updated).getTimezoneOffset() * 60 : 9 * 3600;
+    const fallbackOffset = location.nearby ? -new Date(updated).getTimezoneOffset() * 60 : 9 * 3600;
     const offset = data && Number.isFinite(data.utcOffsetSeconds) ? data.utcOffsetSeconds : fallbackOffset;
     const hour = new Date(updated + offset * 1000).getUTCHours();
     const weather = data && data.time * 1000 >= updated - 3600_000 ? data : null;
@@ -112,7 +112,14 @@ export default function HomeWeather({ children }: { children: ReactNode }) {
                     {location.name} · {weather
                         ? <>{label === '맑음' ? `맑은 ${period}` : `${period} · ${label}`} · {weather.temperature}°C</>
                         : updated ? '날씨를 불러올 수 없어요' : '날씨 확인 중…'}
-                    {moon && <span className="whitespace-nowrap"> · {moon.label}</span>}
+                    {moon && <span className="inline-flex items-center gap-1 whitespace-nowrap align-middle">
+                        <span aria-hidden="true" className="mx-0.5">·</span>
+                        <svg aria-hidden="true" width="18" height="18" viewBox="-3 -3 106 106">
+                            <circle cx="50" cy="50" r="49" fill="#344158" stroke="#8995aa" strokeWidth="3" />
+                            <path fill="#fff2cc" d={litMoonPath(moon.fraction)} transform={`rotate(${moon.rotation} 50 50)`} />
+                        </svg>
+                        {moon.label}{!moon.aboveHorizon && ' (지평선 아래)'}
+                    </span>}
                 </p>
                 <button type="button" aria-expanded={settingsOpen} aria-controls="weather-settings"
                     className="py-2 text-xs font-medium text-slate-300 underline underline-offset-4 hover:text-white"
