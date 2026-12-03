@@ -1,7 +1,7 @@
 .layer {
     position: fixed;
     inset: 0;
-    z-index: 60;
+    z-index: 40;
     overflow: hidden;
     contain: strict;
     pointer-events: none;
