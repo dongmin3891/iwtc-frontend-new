@@ -10,11 +10,21 @@ export const metadata = publicPageMetadata(
     '음식, 게임, K-POP 등 다양한 주제의 이상형 월드컵을 플레이하고 나만의 우승자를 골라 보세요.'
 );
 
+function NightLights() {
+    return (
+        <div aria-hidden="true" className={styles.nightLights}>
+            <span className={styles.aurora} />
+            <span className={styles.meteor} />
+        </div>
+    );
+}
+
 const Home = () => {
     return (
         <main className={`${styles.home} pb-24`}>
             <section className="relative isolate overflow-hidden border-b border-slate-200/80 bg-slate-950 clear-night:border-transparent">
                 <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_18%_20%,rgba(124,110,255,0.42),transparent_32%),radial-gradient(circle_at_82%_10%,rgba(30,197,255,0.2),transparent_28%)]" />
+                <NightLights />
                 <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-16 sm:px-8 sm:py-20 lg:flex-row lg:items-end lg:justify-between lg:px-10 lg:py-24">
                     <div className="max-w-3xl">
                         <HomeWeather>
@@ -39,6 +49,7 @@ const Home = () => {
                 </div>
             </section>
             <HydratedWCList />
+            <NightLights />
         </main>
     );
 };

@@ -130,3 +130,76 @@
     background-size: var(--star-spacing);
     mask-image: linear-gradient(transparent, black 65%);
 }
+
+/* The opaque hero covers the catalogue sky. Each sky paints behind its
+   own content, so even the brightest streak leaves the photos untouched. */
+.home { isolation: isolate; }
+.nightLights { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .home:has([data-clear-night]) .nightLights {
+        display: block;
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+    }
+    .home:has([data-clear-night]) > .nightLights { position: fixed; }
+
+    .nightLights::before, .nightLights::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image:
+            radial-gradient(circle at 47px 71px, #edf5ff 0.9px, #b6d4f788 1.5px, transparent 2.5px),
+            radial-gradient(circle at 213px 174px, #e6f2ff 0.85px, transparent 1.8px);
+        background-size: 403px 263px, 479px 337px;
+        animation: twinkle 4.9s ease-in-out -1.3s infinite alternate;
+    }
+    .nightLights::after {
+        background-position: 166px 103px, 78px 68px;
+        background-size: 523px 357px, 367px 283px;
+        animation-duration: 7.1s;
+        animation-delay: -5s;
+    }
+
+    .aurora {
+        position: absolute;
+        right: -8%;
+        top: 4%;
+        width: min(80%, 56rem);
+        height: clamp(110px, 23vh, 220px);
+        background:
+            radial-gradient(ellipse 62% 64% at 48% -3%, transparent 57%, #91f7d852 72%, #62b9b637 82%, transparent),
+            radial-gradient(ellipse 43% 72% at 81% 4%, transparent 54%, #a192ef42 76%, transparent);
+        transform: rotate(-9deg);
+        opacity: 0;
+        animation: auroraDrift 46s ease-in-out 1s infinite;
+    }
+
+    .meteor {
+        position: absolute;
+        top: 19%;
+        left: 84%;
+        width: clamp(54px, 11vw, 132px);
+        height: 2px;
+        border-radius: 100%;
+        background: linear-gradient(90deg, #fffdeb, #bdffed 12%, #98d8ed80 37%, #bf9ff833 65%, transparent);
+        box-shadow: -2px 0 5px -1px #a7ffdf;
+        transform-origin: left center;
+        opacity: 0;
+        animation: meteorFall 25s linear 2s infinite;
+    }
+}
+@keyframes twinkle { from { opacity: .15; } to { opacity: .92; } }
+@keyframes auroraDrift {
+    0%, 22%, 100% { opacity: 0; }
+    9% { opacity: .85; }
+    22%, 100% { transform: translate(-5%, 12%) rotate(-5deg); }
+}
+@keyframes meteorFall {
+    0% { opacity: 0; transform: rotate(-32deg) scaleX(.35); }
+    1% { opacity: .95; }
+    4.5%, 100% { opacity: 0; transform: rotate(-32deg) translateX(clamp(-320px, -36vw, -130px)) scaleX(1); }
+}
