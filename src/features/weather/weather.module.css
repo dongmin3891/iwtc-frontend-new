@@ -34,3 +34,66 @@
 @keyframes rain { from { transform: rotate(5deg); } to { transform:translate3d(calc(-1 * var(--drift)),calc(100vh + 34px),0) rotate(5deg); } }
 @media (max-width: 600px) { .layer i:nth-child(4n), .layer i:nth-child(4n + 1) { display:none; } }
 @media (prefers-reduced-motion: reduce) { .layer::before,.layer i { animation-play-state: paused !important; } }
+
+.nightSky {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+    inset: 0 0 auto auto;
+    width: min(56%, 48rem);
+    height: min(60%, 23rem);
+}
+
+.nightSky[data-moon-up=true] {
+    background: radial-gradient(ellipse at 72% 31%, #78a7ec38, #5783d414 30%, transparent 62%);
+}
+
+.moon {
+    position: absolute;
+    top: 31%;
+    right: 28%;
+    width: clamp(34px, 4vw, 60px);
+    aspect-ratio: 1;
+    filter: drop-shadow(0 0 9px #c5deff96);
+    transform: translate(50%, -50%);
+}
+
+.stars, .stars::before {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 16% 38%, #bdcfe0 0.8px, transparent 1.5px),
+        radial-gradient(circle at 33% 25%, #d5e0ed 0.7px, transparent 1.4px),
+        radial-gradient(circle at 41% 56%, #8da0b7 0.8px, transparent 1.5px),
+        radial-gradient(circle at 56% 13%, #d7e2ef 1px, transparent 1.7px),
+        radial-gradient(circle at 84% 47%, #b6cbdd 0.9px, transparent 1.6px),
+        radial-gradient(circle at 94% 19%, #9eb1ce 0.8px, transparent 1.4px);
+}
+
+.stars::before {
+    content: '';
+    background:
+        radial-gradient(circle at 27% 48%, #e7f0ff 1.1px, transparent 2px),
+        radial-gradient(circle at 60% 41%, #d5e7fa 1px, transparent 1.8px),
+        radial-gradient(circle at 88% 12%, #eef5ff 1.2px, transparent 2px);
+    animation: starlight 7s ease-in-out infinite alternate;
+}
+
+.nightSky[data-sky=few]::after, .nightSky[data-sky=broken]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 24% 6% at 73% 32%, #596a86d9, transparent);
+    animation: moonCloud 26s ease-in-out infinite alternate;
+}
+
+.nightSky[data-sky=broken] .stars { opacity: .3; }
+@keyframes starlight { from { opacity: .4; } to { opacity: .95; } }
+@keyframes moonCloud { from { transform: translateX(-10%); } to { transform: translateX(10%); } }
+@media (max-width: 639px) {
+    .nightSky { width: 45%; height: 112px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .stars::before, .nightSky[data-sky]::after { animation: none; }
+}

@@ -1,6 +1,6 @@
 {
     "name": "iwtc-frontend",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "private": true,
     "scripts": {
         "dev": "env-cmd -f .env.development next dev",
@@ -27,6 +27,7 @@
         "react-infinite-scroller": "^1.2.6",
         "react-youtube": "^10.1.0",
         "sharp": "^0.35.5",
+        "suncalc": "2.1.4",
         "yup": "^1.3.2"
     },
     "devDependencies": {

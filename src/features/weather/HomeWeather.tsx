@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { CSSProperties, useState } from 'react';
+import { CSSProperties, type ReactNode, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { homePicks, CurrentWeather, weatherLabel, withRecommendation } from '@/domain/home/weather';
@@ -10,6 +10,7 @@ import MediaAttribution from '@/components/game/MediaAttribution';
 import { useQueryGetWorldCupGameResultRankList } from '@/services/WorldCupService';
 import { defaultCity, WeatherPoint } from '@/domain/home/weatherLocation';
 import WeatherLocationPicker, { SelectedLocation } from './WeatherLocationPicker';
+import { moonAt, litMoonPath } from '@/domain/home/moon';
 import styles from './weather.module.css';
 
 function Atmosphere({ weather }: { weather: CurrentWeather }) {
@@ -45,8 +46,8 @@ function RecommendedGame({ picks }: { picks: ReturnType<typeof homePicks> }) {
     const photos = data?.data?.filter(row => row.mediaFile?.mediaData?.startsWith('https://media.iwtc.ddongmy.com/iwtc/')).slice(0, 2) ?? [];
     return (
         <div>
-            <h2 className="mt-3 text-balance text-2xl font-bold text-white sm:text-3xl">{pick.question}</h2>
-            <div className="mt-4 grid max-w-lg grid-cols-2 gap-3">
+            <h2 className="text-balance text-2xl font-bold text-white sm:text-3xl">{pick.question}</h2>
+            <div className="mt-3 grid max-w-lg sm:mt-4 grid-cols-2 gap-3">
                 {photos.map(({ contentsId, contentsName, mediaFile }) => mediaFile && (
                     <figure key={contentsId}>
                         <div className="relative aspect-[2/1] overflow-hidden rounded-xl bg-slate-800">
@@ -65,13 +66,26 @@ function RecommendedGame({ picks }: { picks: ReturnType<typeof homePicks> }) {
     );
 }
 
-export default function HomeWeather() {
+export default function HomeWeather({ children }: { children: ReactNode }) {
+    const [settingsOpen, setSettingsOpen] = useState(false);
     const [location, setLocation] = useState<SelectedLocation>(defaultCity);
     const { data, dataUpdatedAt, errorUpdatedAt } = useQuery(
         ['weather', location.latitude, location.longitude], ({ signal }) => fetchCurrentWeather(location, signal), {
         staleTime: 60_000, refetchInterval: 600_000, retry: 1,
     });
     const [enabled, setEnabled] = useState(true);
+    const [now, setNow] = useState<number | null>(null);
+    useEffect(() => {
+        const tick = () => setNow(Date.now());
+        tick();
+        const timer = window.setInterval(tick, 60_000);
+        document.addEventListener('visibilitychange', tick);
+        return () => {
+            window.clearInterval(timer);
+            document.removeEventListener('visibilitychange', tick);
+        };
+    }, []);
+    const moon = now !== null ? moonAt(new Date(now), location) : null;
     const updated = Math.max(dataUpdatedAt, errorUpdatedAt);
     // Wait for a client observation so server and hydration output stay identical.
     const fallbackOffset = location.name === '내 주변' ? -new Date(updated).getTimezoneOffset() * 60 : 9 * 3600;
@@ -79,23 +93,46 @@ export default function HomeWeather() {
     const hour = new Date(updated + offset * 1000).getUTCHours();
     const weather = data && data.time * 1000 >= updated - 3600_000 ? data : null;
     const picks = homePicks(weather, hour);
+    const label = weather && weatherLabel(weather);
+    const period = weather?.day ? '낮' : '밤';
+    const showNightSky = weather && !weather.day && weather.precipitation === 'dry' &&
+        !weather.storm && !weather.fog && weather.sky !== 'overcast';
+
+    const visibleMoon = moon && moon.aboveHorizon && moon.fraction >= 0.001;
     return (
-        <div className="mt-6">
-            <WeatherLocationPicker location={location} onSelect={setLocation} />
-            {!weather && <p aria-live="polite" className="mt-2 text-xs text-slate-300">
-                {location.name} · {updated ? '날씨를 불러올 수 없어요' : '날씨 확인 중…'}
-            </p>}
-            {weather && <>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-200">
-                    <span>{location.name} · {weather.day ? '낮' : '밤'} · {weatherLabel(weather)} · {weather.temperature}°C</span>
-                    <button aria-pressed={enabled} aria-label="날씨 효과 표시" onClick={() => setEnabled(!enabled)} type="button" className="underline underline-offset-2">
+        <>
+            {enabled && showNightSky && <div aria-hidden="true" className={styles.nightSky} data-sky={weather.sky} data-moon-up={Boolean(visibleMoon)}>
+                {moon && visibleMoon && <svg className={styles.moon} viewBox="0 0 100 100" focusable="false">
+                    <path fill="#f2ecd5" d={litMoonPath(moon.fraction)} transform={`rotate(${moon.rotation} 50 50)`} />
+                </svg>}
+                <span className={styles.stars} />
+            </div>}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <p aria-live="polite" className="text-sm font-semibold leading-6 text-slate-100">
+                    {location.name} · {weather
+                        ? <>{label === '맑음' ? `맑은 ${period}` : `${period} · ${label}`} · {weather.temperature}°C</>
+                        : updated ? '날씨를 불러올 수 없어요' : '날씨 확인 중…'}
+                    {moon && <span className="whitespace-nowrap"> · {moon.label}</span>}
+                </p>
+                <button type="button" aria-expanded={settingsOpen} aria-controls="weather-settings"
+                    className="py-2 text-xs font-medium text-slate-300 underline underline-offset-4 hover:text-white"
+                    onClick={() => setSettingsOpen(!settingsOpen)}>지역 변경</button>
+            </div>
+            <div id="weather-settings" hidden={!settingsOpen} className="mt-2 w-fit max-w-full rounded-xl border border-white/15 bg-slate-950/85 px-4 py-3">
+                <WeatherLocationPicker location={location} onSelect={setLocation} />
+                {weather && <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-300">
+                    <button type="button" aria-pressed={enabled} aria-label="날씨 효과 표시"
+                        className="underline underline-offset-4" onClick={() => setEnabled(!enabled)}>
                         효과 {enabled ? '끄기' : '켜기'}
                     </button>
-                    <a href="https://open-meteo.com/" className="text-slate-300 underline">Open-Meteo</a>
-                </div>
-                {enabled && <Atmosphere weather={weather} />}
-            </>}
-            {updated > 0 && <RecommendedGame key={picks.map(pick => pick.id).join('-')} picks={picks} />}
-        </div>
+                    <a href="https://open-meteo.com/" className="underline underline-offset-4">Open-Meteo</a>
+                </div>}
+            </div>
+            {weather && enabled && <Atmosphere weather={weather} />}
+            {children}
+            {updated > 0 && <div className="mt-6 sm:mt-8">
+                <RecommendedGame key={picks.map(pick => pick.key).join('-')} picks={picks} />
+            </div>}
+        </>
     );
 }
