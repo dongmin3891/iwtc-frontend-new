@@ -1,0 +1,36 @@
+.layer {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    overflow: hidden;
+    contain: strict;
+    pointer-events: none;
+    --tint: rgba(124, 151, 172, .035);
+    --drift: 24px;
+    --cloud-speed: 32s;
+    background: var(--tint);
+}
+.layer[data-night=true] { --tint: rgba(12, 22, 52, .15); }
+.layer[data-wind=true] { --drift: 80px; --cloud-speed: 16s; }
+.layer::before, .layer::after { content: ''; position: absolute; inset: -12%; }
+.layer[data-sky=clear][data-night=false]::before { background: radial-gradient(ellipse at 10% 0, #ffdf9b44, transparent 58%); }
+.layer[data-sky=few]::before, .layer[data-sky=broken]::before {
+    background: radial-gradient(ellipse at 15% 20%, #71819945, transparent 42%), radial-gradient(ellipse at 82% 65%, #8a9da836, transparent 34%);
+    animation: clouds var(--cloud-speed) ease-in-out infinite alternate;
+}
+.layer[data-sky=few]::before { opacity: .48; }
+.layer[data-sky=overcast]::before { background: #73849430; }
+.layer[data-fog=true]::after { background: linear-gradient(90deg, #e1e6e9a1, transparent 32% 68%, #e1e6e996); }
+.layer[data-storm=true]::before {
+    background: radial-gradient(ellipse at 85% 0%, #a5a7b363, transparent 38%), #18234042;
+    animation: distant 18s ease-in-out infinite alternate;
+}
+.layer i { position: absolute; top: -24px; border-radius: 100%; opacity: .7; }
+.snow { width: var(--size); height: var(--size); background: #fff; box-shadow: 0 0 2px #63758c80; animation: snow var(--duration) linear var(--delay) infinite; }
+.rain { width: 1px; height: calc(var(--size) * 4); background: linear-gradient(transparent,#aac9e7); animation: rain var(--duration) linear var(--delay) infinite; }
+@keyframes clouds { to { transform: translateX(7%); } }
+@keyframes distant { 0%,75% { opacity:.85; } 100% { opacity:.62; } }
+@keyframes snow { 45% { transform:translate3d(var(--drift),46vh,0); } 100% { transform:translate3d(6px,calc(100vh + 30px),0); } }
+@keyframes rain { from { transform: rotate(5deg); } to { transform:translate3d(calc(-1 * var(--drift)),calc(100vh + 34px),0) rotate(5deg); } }
+@media (max-width: 600px) { .layer i:nth-child(4n), .layer i:nth-child(4n + 1) { display:none; } }
+@media (prefers-reduced-motion: reduce) { .layer::before,.layer i { animation-play-state: paused !important; } }

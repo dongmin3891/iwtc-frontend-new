@@ -1,4 +1,5 @@
 import HydratedWCList from '@/components/home/HydratedWCList';
+import HomeWeather from '@/features/weather/HomeWeather';
 import TrafficSummary from '@/features/traffic/TrafficSummary';
 import { publicPageMetadata } from '@/lib/seo';
 
@@ -24,6 +25,7 @@ const Home = () => {
                         <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">
                             마음에 드는 주제를 골라 후보를 비교하고 나만의 우승자를 정해 보세요.
                         </p>
+                        <HomeWeather />
                     </div>
                     <div className="flex w-full max-w-sm flex-col gap-4 lg:w-80">
                         <TrafficSummary />

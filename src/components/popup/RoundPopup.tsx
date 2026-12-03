@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { WorldCupRoundResponse } from '@/interfaces/models/world-cup/WcGameData';
 
 interface IProps {
+    question?: string;
     roundList?: WorldCupRoundResponse;
     isLoading: boolean;
     isError: boolean;
@@ -13,6 +14,7 @@ interface IProps {
 }
 
 const RoundPopup = ({
+    question,
     roundList,
     isLoading,
     isError,
@@ -45,7 +47,7 @@ const RoundPopup = ({
                             <span className="h-1.5 w-1.5 rounded-full bg-violet-300" />
                             READY TO PLAY
                         </span>
-                        <p className="mt-6 text-sm font-bold text-violet-200">오늘의 선택을 시작해볼까요?</p>
+                        <p className="mt-6 text-sm font-bold text-violet-200">{question ?? '오늘의 선택을 시작해볼까요?'}</p>
                         <h1 className="mt-3 max-w-3xl text-balance text-3xl font-black leading-[1.15] tracking-[-0.045em] sm:text-5xl sm:leading-[1.12] lg:text-6xl">
                             {worldCupTitle || '월드컵을 준비하고 있어요'}
                         </h1>

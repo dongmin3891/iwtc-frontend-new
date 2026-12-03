@@ -3,7 +3,7 @@
 IWTC는 공개된 후보 중 하나를 선택하며 우승자를 결정하는 이상형 월드컵 서비스입니다.
 
 - 운영 주소: [https://iwtc.ddongmy.com](https://iwtc.ddongmy.com)
-- 현재 기준 버전: `2.0.0`
+- 현재 기준 버전: `2.1.0`
 - 데스크톱과 모바일을 지원하는 반응형 UI
 - Next.js App Router 기반 프론트엔드와 서버 Route Handler 구성
 
