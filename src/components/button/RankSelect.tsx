@@ -23,8 +23,8 @@ const RankSelect = ({ setRank }: IProps) => {
 
     return (
         <fieldset className="w-full">
-            <legend className="mb-2 text-xs font-bold text-slate-500">등록 기간</legend>
-            <div className="grid h-12 grid-cols-4 rounded-2xl bg-slate-100 p-1">
+            <legend className="mb-2 text-xs font-bold text-slate-500 clear-night:text-slate-300">등록 기간</legend>
+            <div className="grid h-12 grid-cols-4 rounded-2xl bg-slate-100 clear-night:bg-slate-900 p-1">
                 {TIME_FILTERS.map((filter) => {
                     const isActive = filter.type === selectedRank;
 
@@ -34,8 +34,8 @@ const RankSelect = ({ setRank }: IProps) => {
                             key={filter.id}
                             className={`rounded-xl px-3 text-sm font-bold transition ${
                                 isActive
-                                    ? 'bg-white text-violet-700 shadow-sm'
-                                    : 'text-slate-500 hover:text-slate-800'
+                                    ? 'bg-white text-violet-700 clear-night:bg-slate-700 clear-night:text-violet-200 shadow-sm'
+                                    : 'text-slate-500 hover:text-slate-800 clear-night:text-slate-300 clear-night:hover:text-white'
                             }`}
                             aria-pressed={isActive}
                             onClick={() => handleTab(filter)}

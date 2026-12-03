@@ -53,22 +53,22 @@ const WorldCupWrapper = () => {
         <section id="world-cups" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-10 lg:py-20">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p className="text-xs font-black tracking-[0.18em] text-violet-600">DISCOVER</p>
-                    <h2 className="mt-2 text-3xl font-black tracking-[-0.035em] text-slate-950 sm:text-4xl">
+                    <p className="text-xs font-black tracking-[0.18em] text-violet-600 clear-night:text-violet-300">DISCOVER</p>
+                    <h2 className="mt-2 text-3xl font-black tracking-[-0.035em] text-slate-950 clear-night:text-slate-50 sm:text-4xl">
                         지금 즐길 수 있는 월드컵
                     </h2>
-                    <p className="mt-3 text-sm leading-6 text-slate-500">
+                    <p className="mt-3 text-sm leading-6 text-slate-500 clear-night:text-slate-300">
                         검색하거나 기간과 인기순으로 취향에 맞는 게임을 찾아보세요.
                     </p>
                 </div>
                 {isSuccess && (
                     <span className="text-sm font-semibold text-slate-400">
-                        총 <strong className="text-slate-700">{totalCount}</strong>개
+                        총 <strong className="text-slate-700 clear-night:text-slate-100">{totalCount}</strong>개
                     </span>
                 )}
             </div>
 
-            <div className="mt-8 grid gap-4 rounded-3xl border border-slate-200/80 bg-white/80 p-4 shadow-sm backdrop-blur sm:grid-cols-2 sm:p-5 lg:grid-cols-[minmax(280px,1fr)_minmax(300px,auto)_180px] lg:items-end">
+            <div className="mt-8 grid gap-4 rounded-3xl border border-slate-200/80 bg-white/80 clear-night:border-slate-600 clear-night:bg-slate-800 p-4 shadow-sm backdrop-blur sm:grid-cols-2 sm:p-5 lg:grid-cols-[minmax(280px,1fr)_minmax(300px,auto)_180px] lg:items-end">
                 <SearchBar setKeyword={setKeyword} />
                 <RankSelect setRank={setRank} />
                 <Order setOrder={setOrder} />
@@ -87,9 +87,9 @@ const WorldCupWrapper = () => {
             )}
 
             {isSuccess && totalCount === 0 && (
-                <div className="mt-8 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-                    <p className="text-lg font-black text-slate-800">조건에 맞는 월드컵이 없어요.</p>
-                    <p className="mt-2 text-sm text-slate-500">검색어나 기간 조건을 바꿔보세요.</p>
+                <div className="mt-8 rounded-3xl border border-dashed border-slate-300 bg-white clear-night:border-slate-600 clear-night:bg-slate-800 px-6 py-16 text-center">
+                    <p className="text-lg font-black text-slate-800 clear-night:text-slate-100">조건에 맞는 월드컵이 없어요.</p>
+                    <p className="mt-2 text-sm text-slate-500 clear-night:text-slate-300">검색어나 기간 조건을 바꿔보세요.</p>
                 </div>
             )}
 

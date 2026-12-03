@@ -1,4 +1,5 @@
 import HydratedWCList from '@/components/home/HydratedWCList';
+import styles from '@/features/weather/weather.module.css';
 import HomeWeather from '@/features/weather/HomeWeather';
 import TrafficSummary from '@/features/traffic/TrafficSummary';
 import { publicPageMetadata } from '@/lib/seo';
@@ -11,8 +12,8 @@ export const metadata = publicPageMetadata(
 
 const Home = () => {
     return (
-        <main className="pb-24">
-            <section className="relative isolate overflow-hidden border-b border-slate-200/80 bg-slate-950">
+        <main className={`${styles.home} pb-24`}>
+            <section className="relative isolate overflow-hidden border-b border-slate-200/80 bg-slate-950 clear-night:border-transparent">
                 <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_18%_20%,rgba(124,110,255,0.42),transparent_32%),radial-gradient(circle_at_82%_10%,rgba(30,197,255,0.2),transparent_28%)]" />
                 <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-16 sm:px-8 sm:py-20 lg:flex-row lg:items-end lg:justify-between lg:px-10 lg:py-24">
                     <div className="max-w-3xl">

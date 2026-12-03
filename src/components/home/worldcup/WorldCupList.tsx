@@ -84,7 +84,7 @@ const WorldCupList = ({ wcList, priority = false }: WorldCupListProps) => {
     };
 
     return (
-        <article className="group relative min-w-0 overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-[0_12px_35px_rgba(15,23,42,0.07)] transition duration-300 hover:-translate-y-1.5 hover:border-violet-200 hover:shadow-[0_20px_45px_rgba(79,70,229,0.14)]">
+        <article className="group relative min-w-0 overflow-hidden rounded-[28px] border border-slate-200/80 bg-white clear-night:border-slate-600 clear-night:bg-slate-800 clear-night:hover:border-violet-400 shadow-[0_12px_35px_rgba(15,23,42,0.07)] transition duration-300 hover:-translate-y-1.5 hover:border-violet-200 hover:shadow-[0_20px_45px_rgba(79,70,229,0.14)]">
             <Link
                 href={`/world-cups/${worldCupId}`}
                 aria-label={`${gameTitle} 월드컵 정보, 순위와 댓글 보기`}
@@ -146,10 +146,10 @@ const WorldCupList = ({ wcList, priority = false }: WorldCupListProps) => {
             <div className="p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                        <h3 className="truncate text-xl font-black tracking-[-0.025em] text-slate-950">
+                        <h3 className="truncate text-xl font-black tracking-[-0.025em] text-slate-950 clear-night:text-slate-50">
                             {gameTitle}
                         </h3>
-                        <p className="mt-2 line-clamp-2 min-h-[40px] text-sm leading-5 text-slate-500">
+                        <p className="mt-2 line-clamp-2 min-h-[40px] text-sm leading-5 text-slate-500 clear-night:text-slate-300">
                             {description || '어떤 후보가 마지막까지 살아남을까요?'}
                         </p>
                     </div>
@@ -158,7 +158,7 @@ const WorldCupList = ({ wcList, priority = false }: WorldCupListProps) => {
                     </span>
                 </div>
                 {statistics.length > 0 && (
-                    <ul className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-xs font-bold text-slate-500" aria-label="월드컵 통계">
+                    <ul className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-xs font-bold text-slate-500 clear-night:text-slate-300" aria-label="월드컵 통계">
                         {statistics.map((statistic) => (
                             <li key={statistic} className="flex items-center gap-3 before:h-1 before:w-1 before:rounded-full before:bg-violet-300 first:before:hidden">
                                 {statistic}
@@ -166,7 +166,7 @@ const WorldCupList = ({ wcList, priority = false }: WorldCupListProps) => {
                         ))}
                     </ul>
                 )}
-                <div className="relative z-20 mt-5 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4">
+                <div className="relative z-20 mt-5 grid grid-cols-2 gap-2 border-t border-slate-100 clear-night:border-slate-600 pt-4">
                     <Link
                         href={`/play-game/${worldCupId}`}
                         className="rounded-xl bg-violet-600 px-3 py-2.5 text-center text-xs font-black text-white transition hover:bg-violet-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-300/40"
@@ -175,7 +175,7 @@ const WorldCupList = ({ wcList, priority = false }: WorldCupListProps) => {
                     </Link>
                     <Link
                         href={`/world-cups/${worldCupId}`}
-                        className="rounded-xl bg-slate-100 px-3 py-2.5 text-center text-xs font-black text-slate-700 transition hover:bg-slate-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-300/50"
+                        className="rounded-xl bg-slate-100 px-3 py-2.5 text-center text-xs font-black text-slate-700 clear-night:bg-slate-700 clear-night:text-slate-100 clear-night:hover:bg-slate-600 transition hover:bg-slate-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-300/50"
                     >
                         순위·댓글
                     </Link>

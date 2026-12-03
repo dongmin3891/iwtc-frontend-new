@@ -24,21 +24,21 @@ const SearchBar = ({ setKeyword }: IProps) => {
 
     return (
         <form className="w-full" onSubmit={handleSubmit}>
-            <label htmlFor="world-cup-search" className="mb-2 block text-xs font-bold text-slate-500">
+            <label htmlFor="world-cup-search" className="mb-2 block text-xs font-bold text-slate-500 clear-night:text-slate-300">
                 월드컵 검색
             </label>
             <div className="relative">
                 <input
                     type="search"
                     id="world-cup-search"
-                    className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 pr-12 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+                    className="h-12 w-full rounded-2xl border border-slate-200 bg-white clear-night:bg-slate-900 clear-night:border-slate-600 clear-night:text-slate-100 px-4 pr-12 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
                     placeholder="제목이나 키워드를 검색하세요"
                     onChange={onChangeKeyword}
                     value={text}
                 />
                 <button
                     type="submit"
-                    className="absolute inset-y-1.5 right-1.5 grid w-9 place-items-center rounded-xl text-slate-500 transition hover:bg-violet-50 hover:text-violet-700"
+                    className="absolute inset-y-1.5 right-1.5 grid w-9 place-items-center rounded-xl text-slate-500 clear-night:text-slate-300 clear-night:hover:bg-slate-700 transition hover:bg-violet-50 hover:text-violet-700"
                     aria-label="검색"
                 >
                     <svg

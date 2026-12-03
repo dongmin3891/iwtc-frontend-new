@@ -97,3 +97,14 @@
 @media (prefers-reduced-motion: reduce) {
     .stars::before, .nightSky[data-sky]::after { animation: none; }
 }
+
+/* Use one colour at both sides of the section boundary, with the fade
+   painted behind the banner content so photographs keep their own colours. */
+.home:has([data-clear-night]) {
+    --night-ground: #131d30;
+    background: var(--night-ground);
+}
+
+.home:has([data-clear-night]) > section:first-child {
+    background-image: linear-gradient(to bottom, transparent 46%, var(--night-ground) 100%);
+}

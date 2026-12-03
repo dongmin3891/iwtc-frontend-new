@@ -98,10 +98,11 @@ export default function HomeWeather({ children }: { children: ReactNode }) {
     const showNightSky = weather && !weather.day && weather.precipitation === 'dry' &&
         !weather.storm && !weather.fog && weather.sky !== 'overcast';
 
+    const clearNight = showNightSky && weather?.sky === 'clear';
     const visibleMoon = moon && moon.aboveHorizon && moon.fraction >= 0.001;
     return (
         <>
-            {enabled && showNightSky && <div aria-hidden="true" className={styles.nightSky} data-sky={weather.sky} data-moon-up={Boolean(visibleMoon)}>
+            {enabled && showNightSky && <div aria-hidden="true" className={styles.nightSky} data-sky={weather.sky} data-clear-night={clearNight || undefined} data-moon-up={Boolean(visibleMoon)}>
                 {moon && visibleMoon && <svg className={styles.moon} viewBox="0 0 100 100" focusable="false">
                     <path fill="#f2ecd5" d={litMoonPath(moon.fraction)} transform={`rotate(${moon.rotation} 50 50)`} />
                 </svg>}
@@ -135,7 +136,7 @@ export default function HomeWeather({ children }: { children: ReactNode }) {
                     <a href="https://open-meteo.com/" className="underline underline-offset-4">Open-Meteo</a>
                 </div>}
             </div>
-            {weather && enabled && <Atmosphere weather={weather} />}
+            {weather && enabled && !clearNight && <Atmosphere weather={weather} />}
             {children}
             {updated > 0 && <div className="mt-6 sm:mt-8">
                 <RecommendedGame key={picks.map(pick => pick.key).join('-')} picks={picks} />
