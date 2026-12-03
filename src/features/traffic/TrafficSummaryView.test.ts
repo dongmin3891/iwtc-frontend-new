@@ -45,7 +45,7 @@ describe('TrafficSummaryView', () => {
             trafficStats: { status: 'unavailable', checkedAt: trafficStats.checkedAt },
         }));
         assert.match(loading, /방문 통계를 불러오는 중입니다/);
-        assert.match(unavailable, /aria-hidden="true"/);
+        assert.equal(unavailable, '');
         assert.doesNotMatch(loading + unavailable, /<dd|>0</);
     });
 });
