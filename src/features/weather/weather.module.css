@@ -25,6 +25,53 @@
     background: radial-gradient(ellipse at 85% 0%, #a5a7b363, transparent 38%), #18234042;
     animation: distant 18s ease-in-out infinite alternate;
 }
+/* Keep most of each cloud near a viewport edge so the two choices stay readable. */
+.cloudBank {
+    --cloud-width: clamp(148px, 25vw, 380px);
+    --cloud-opacity: .54;
+    --cloud-period: 38s;
+    position: absolute;
+    inset: 0;
+}
+.layer[data-sky=broken] .cloudBank { --cloud-width: clamp(195px, 34vw, 510px); --cloud-opacity: .63; }
+.layer[data-sky=overcast] .cloudBank { --cloud-width: clamp(260px, 46vw, 680px); --cloud-opacity: .67; }
+.layer[data-night=true] .cloudBank { filter: brightness(.63) saturate(.72); }
+.layer[data-storm=true] .cloudBank { filter: brightness(.54) saturate(.68); }
+.layer[data-wind=true] .cloudBank { --cloud-period: 23s; }
+.cloudRow { position: absolute; inset: 0; }
+.cloudRow + .cloudRow { top: 100%; bottom: -100%; }
+.cloudBank span {
+    position: absolute;
+    top: 10%;
+    left: -9%;
+    width: var(--cloud-width);
+    aspect-ratio: 512 / 204;
+    background: url('/images/weather-cloud.webp') center / contain no-repeat;
+    opacity: var(--cloud-opacity);
+    animation: cloudDrift var(--cloud-period) ease-in-out -9s infinite alternate;
+}
+.cloudBank span:nth-child(2) {
+    left: auto;
+    right: 4%;
+    top: 36%;
+    width: calc(var(--cloud-width) * .8);
+    scale: -1 1;
+    animation-delay: -24s;
+}
+.cloudBank span:nth-child(3) {
+    top: 69%;
+    left: -5%;
+    width: calc(var(--cloud-width) * 1.22);
+    animation-delay: -31s;
+}
+@keyframes cloudDrift {
+    from { transform: translate(-8%, 2%); }
+    to { transform: translate(37%, -9%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cloudBank { transform: none !important; }
+    .cloudBank span { animation: none; }
+}
 .layer i { position: absolute; top: -24px; border-radius: 100%; opacity: .7; }
 .snow { width: var(--size); height: var(--size); background: #fff; box-shadow: 0 0 2px #63758c80; animation: snow var(--duration) linear var(--delay) infinite; }
 .rain { width: 1px; height: calc(var(--size) * 4); background: linear-gradient(transparent,#aac9e7); animation: rain var(--duration) linear var(--delay) infinite; }

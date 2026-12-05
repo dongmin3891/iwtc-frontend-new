@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { CSSProperties, type ReactNode, useEffect, useState } from 'react';
+import { CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { homePicks, CurrentWeather, weatherLabel, withRecommendation } from '@/domain/home/weather';
@@ -13,12 +13,53 @@ import WeatherLocationPicker, { SelectedLocation } from './WeatherLocationPicker
 import { moonAt, litMoonPath } from '@/domain/home/moon';
 import styles from './weather.module.css';
 
+function CloudBank({ sky }: { sky: CurrentWeather['sky'] }) {
+    const ref = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const bank = ref.current;
+        if (!bank) return;
+        let frame = 0;
+        const paint = () => {
+            frame = 0;
+            const height = bank.clientHeight;
+            if (height > 0) {
+                // Wrap at one row so the next identical row takes over seamlessly.
+                const offset = (Math.max(0, window.scrollY) * .25) % height;
+                bank.style.transform = `translateY(${-offset}px)`;
+            }
+        };
+        const schedule = () => {
+            if (!frame) frame = requestAnimationFrame(paint);
+        };
+        paint();
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener('scroll', schedule);
+            window.removeEventListener('resize', schedule);
+        };
+    }, []);
+
+    return (
+        <div className={styles.cloudBank} ref={ref}>
+            {[0, 1].map(row => (
+                <div className={styles.cloudRow} key={row}>
+                    <span /><span />
+                    {sky !== 'few' && <span />}
+                </div>
+            ))}
+        </div>
+    );
+}
+
 function Atmosphere({ weather }: { weather: CurrentWeather }) {
     const { precipitation, heavy } = weather;
     const count = precipitation === 'dry' ? 0 : heavy ? 88 : 50;
     return createPortal(
         <div className={styles.layer} aria-hidden="true" data-night={!weather.day} data-wind={weather.windy}
             data-sky={weather.sky} data-fog={weather.fog} data-storm={weather.storm}>
+            {weather.sky !== 'clear' && <CloudBank sky={weather.sky} />}
             {Array.from({ length: count }, (_, i) => {
                 const snow = precipitation === 'snow' || (precipitation === 'mixed' && i % 2 === 0);
                 const duration = snow ? 8 + i % 9 : 0.7 + (i % 9) / 10;
