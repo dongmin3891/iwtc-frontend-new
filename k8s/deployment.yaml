@@ -24,7 +24,7 @@ spec:
             terminationGracePeriodSeconds: 30
             containers:
                 - name: frontend
-                  image: ghcr.io/dongmin3891/iwtc-frontend-new:ec65c12e10264648ca67fe1439e941108eed498d
+                  image: ghcr.io/dongmin3891/iwtc-frontend-new:d718f83e2fc361c4dcd5e88eae0a56f83ec0171e
                   imagePullPolicy: Always
                   securityContext:
                       runAsNonRoot: true
