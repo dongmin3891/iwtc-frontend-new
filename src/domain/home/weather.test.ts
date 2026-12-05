@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { homePicks, readWeather, weatherLabel, readRecommendation, withRecommendation } from './weather';
+import { homePicks, isCurrentObservation, readWeather, weatherLabel, readRecommendation, withRecommendation } from './weather';
 import { defaultCity, pointFromQuery, weatherPoint } from "./weatherLocation";
 
 const time = 1800000000;
@@ -65,4 +65,10 @@ test('home question survives round selection, result and replay links for the ma
         assert.equal(readRecommendation(132, key), undefined);
     }
     assert.equal(withRecommendation('/play-game/132'), '/play-game/132');
+});
+
+test('observations expire by observation time even if a retry happens later', () => {
+    assert.equal(isCurrentObservation(time, time * 1000 + 3600_000), true);
+    assert.equal(isCurrentObservation(time, time * 1000 + 3600_001), false);
+    assert.equal(isCurrentObservation(time + 901, time * 1000), false);
 });
