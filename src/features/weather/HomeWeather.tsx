@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
-import { homePicks, CurrentWeather, weatherLabel, withRecommendation } from '@/domain/home/weather';
+import { homePicks, CurrentWeather, isCurrentObservation, weatherLabel, withRecommendation } from '@/domain/home/weather';
 import MediaAttribution from '@/components/game/MediaAttribution';
 import { useQueryGetWorldCupGameResultRankList } from '@/services/WorldCupService';
 import { defaultCity, WeatherPoint } from '@/domain/home/weatherLocation';
@@ -77,7 +77,10 @@ async function fetchCurrentWeather(point: WeatherPoint, signal?: AbortSignal) {
     const params = new URLSearchParams({ lat: String(point.latitude), lon: String(point.longitude) });
     const response = await fetch(`/api/weather?${params}`, { signal });
     if (!response.ok) throw new Error('Weather unavailable');
-    return await response.json() as (CurrentWeather & { utcOffsetSeconds: number }) | null;
+    const weather = await response.json() as (CurrentWeather & { utcOffsetSeconds: number }) | null;
+    // A previous release or browser cache may still respond with 200 and null.
+    if (!weather || !isCurrentObservation(weather.time, Date.now())) throw new Error('Weather unavailable');
+    return weather;
 }
 
 function RecommendedGame({ picks }: { picks: ReturnType<typeof homePicks> }) {
@@ -132,7 +135,7 @@ export default function HomeWeather({ children }: { children: ReactNode }) {
     const fallbackOffset = location.nearby ? -new Date(updated).getTimezoneOffset() * 60 : 9 * 3600;
     const offset = data && Number.isFinite(data.utcOffsetSeconds) ? data.utcOffsetSeconds : fallbackOffset;
     const hour = new Date(updated + offset * 1000).getUTCHours();
-    const weather = data && data.time * 1000 >= updated - 3600_000 ? data : null;
+    const weather = data && isCurrentObservation(data.time, Math.max(now ?? 0, updated)) ? data : null;
     const picks = homePicks(weather, hour);
     const label = weather && weatherLabel(weather);
     const period = weather?.day ? '낮' : '밤';

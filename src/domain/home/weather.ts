@@ -10,11 +10,15 @@ export interface CurrentWeather {
     time: number;
 }
 
+export function isCurrentObservation(seconds: number, now: number) {
+    const timestamp = seconds * 1000;
+    return timestamp >= now - 60 * 60_000 && timestamp <= now + 15 * 60_000;
+}
+
 export function readWeather(current: Record<string, unknown>, now: number): CurrentWeather | null {
     const { time, weather_code: code, temperature_2m: temperature, is_day: day, cloud_cover: cloud,
         rain, showers, snowfall, wind_speed_10m: wind } = current;
-    if (typeof time !== 'number' || !Number.isFinite(time) || time * 1000 < now - 60 * 60_000 ||
-        time * 1000 > now + 15 * 60_000 || typeof code !== 'number' ||
+    if (typeof time !== 'number' || !isCurrentObservation(time, now) || typeof code !== 'number' ||
         typeof temperature !== 'number' || !Number.isFinite(temperature) || (day !== 0 && day !== 1) ||
         typeof cloud !== 'number' || cloud < 0 || cloud > 100 ||
         typeof rain !== 'number' || typeof showers !== 'number' || typeof snowfall !== 'number' || typeof wind !== 'number') return null;
